@@ -1,0 +1,62 @@
+<!-- テレビのゲーム選択画面。文字は src/menu-system.ts が入れる。 -->
+<style>
+  .screen {
+    width: 154;
+    height: 88;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3.4;
+    background-color: #1d2a4d;
+    border-radius: 2;
+  }
+  .headline { color: #ffe27a; font-size: 9; text-align: center; }
+  .lead { color: #ffffff; font-size: 4.6; text-align: center; }
+  .row { flex-direction: row; gap: 5; }
+  .card {
+    width: 68;
+    height: 40;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.6;
+    border-radius: 5;
+    cursor: pointer;
+  }
+  .search { background-color: #ff8a5c; }
+  .search:hover { background-color: #ffa884; }
+  .crane { background-color: #e0558b; }
+  .crane:hover { background-color: #f07aa8; }
+  .name { color: #ffffff; font-size: 7.6; text-align: center; }
+  .about { color: #ffffff; font-size: 4.2; text-align: center; }
+  .best { color: #fff3c4; font-size: 4.6; text-align: center; }
+  .quiet {
+    height: 10;
+    padding-left: 6;
+    padding-right: 6;
+    align-items: center;
+    justify-content: center;
+    background-color: #41527f;
+    border-radius: 5;
+    cursor: pointer;
+  }
+  .quiet:hover { background-color: #5a6da0; }
+  .quiet-text { color: #ffffff; font-size: 4.8; }
+</style>
+<div id="screen" class="screen">
+  <span id="headline" class="headline">-</span>
+  <span id="lead" class="lead">-</span>
+  <div class="row">
+    <div id="search-button" class="card search">
+      <span id="search-name" class="name">-</span>
+      <span id="search-about" class="about">-</span>
+      <span id="search-best" class="best">-</span>
+    </div>
+    <div id="crane-button" class="card crane">
+      <span id="crane-name" class="name">-</span>
+      <span id="crane-about" class="about">-</span>
+      <span id="crane-best" class="best">-</span>
+    </div>
+  </div>
+  <div id="mode-button" class="quiet"><span id="mode-label" class="quiet-text">-</span></div>
+</div>

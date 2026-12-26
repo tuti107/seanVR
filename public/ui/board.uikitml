@@ -1,4 +1,4 @@
-<!-- テレビの画面。文字は src/game.ts が入れる(日本語の文字データを読み込んだ後)。 -->
+<!-- テレビの画面。文字は src/game-system.ts が入れる(日本語の文字データを読み込んだ後)。 -->
 <style>
   .screen {
     width: 154;
@@ -17,7 +17,7 @@
   .timer { color: #ffffff; font-size: 21; line-height: 1; text-align: center; }
   .note { color: #a9e6ff; font-size: 5.4; text-align: center; }
   .best { color: #ffd9a0; font-size: 5; text-align: center; }
-  .row { flex-direction: row; gap: 5; margin-top: 3; }
+  .row { flex-direction: row; gap: 5; margin-top: 3; align-items: center; }
   .button {
     height: 15;
     padding-left: 9;
@@ -52,5 +52,6 @@
   <div class="row">
     <div id="main-button" class="button"><span id="main-label" class="button-text">-</span></div>
     <div id="second-button" class="quiet"><span id="second-label" class="quiet-text">-</span></div>
+    <div id="menu-button" class="quiet"><span id="menu-label" class="quiet-text">-</span></div>
   </div>
 </div>

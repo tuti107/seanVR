@@ -16,6 +16,7 @@ import {
   VisibilityState,
 } from '@iwsdk/core';
 import { Plush } from './game-components.js';
+import { pulse } from './haptics.js';
 import { createLayout, createRoster, type Layout } from './pile/layout.js';
 import { PileSim, type Quat, STEP } from './pile/sim.js';
 import { SEAN_SPECIES, SPECIES } from './pile/species.js';
@@ -63,6 +64,7 @@ export class PileSystem extends createSystem({
   onGrab: (event: GrabEvent) => void = () => {};
   onRelease: () => void = () => {};
 
+  private active = true;
   private readonly entities: Entity[] = [];
   private readonly proxies: Mesh[] = [];
   private readonly indexOf = new WeakMap<Object3D, number>();
@@ -146,6 +148,17 @@ export class PileSystem extends createSystem({
     );
   }
 
+  /** 別のゲームの間は、山を片づけて計算も止める。 */
+  setActive(active: boolean): void {
+    this.active = active;
+    if (!active) this.releaseAll();
+    for (const mesh of this.meshes) mesh.visible = active;
+    this.entities.forEach((entity, i) => {
+      entity.object3D!.visible = active && !this.sim.hidden[i];
+    });
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
   /** 次の配置を、少しずつ計算し始める。 */
   plan(seed: number): void {
     this.planned = null;
@@ -197,6 +210,7 @@ export class PileSystem extends createSystem({
   update(delta: number): void {
     const dt = Math.min(delta, 0.05);
     this.continuePlan();
+    if (!this.active) return;
     this.player.head.getWorldPosition(this.headPosition);
     if (this.visibilityState.peek() === VisibilityState.Visible) {
       for (const hand of HANDS) this.updateHand(hand, dt);
@@ -366,11 +380,7 @@ export class PileSystem extends createSystem({
   }
 
   pulse(hand: Hand, strength: number, ms: number): void {
-    const source = this.input.xr.getPrimaryInputSource(hand);
-    const actuator = source?.gamepad?.hapticActuators?.[0] as
-      | { pulse?: (value: number, duration: number) => Promise<unknown> }
-      | undefined;
-    actuator?.pulse?.(strength, ms)?.catch?.(() => {});
+    pulse(this.input.xr.getPrimaryInputSource(hand), strength, ms);
   }
 
   // ---- ブラウザの画面(VR なし)でつかむ ----

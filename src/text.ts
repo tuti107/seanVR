@@ -1,10 +1,8 @@
 /** ゲームに出る日本語。ここに書いた文字だけが、VR 用の文字として用意される。 */
 export const TEXT = {
   title: 'ショーンぬいぐるみを探せ！',
-  titleLead: 'ぬいぐるみの山に、1体だけかくれています',
   titleHelp: '指して、人差し指のトリガーでつかむ',
   titleHelpScreen: '指やマウスでつかんで、引っぱって動かす',
-  start: 'スタート',
   enterVr: 'VRで遊ぶ',
   playHere: 'この画面で遊ぶ',
   exitVr: 'VRを終わる',
@@ -16,7 +14,6 @@ export const TEXT = {
   playing: '見本と同じ子は、どこ？',
   best: 'ベスト',
   noBest: 'まだなし',
-  time: 'タイム',
   second: '秒',
   found: 'みつけた！',
   newRecord: '新記録！',
@@ -29,10 +26,41 @@ export const TEXT = {
   hintRight: 'ヒント：右のほうが、あやしい',
   hintFront: 'ヒント：正面のほうが、あやしい',
   hintSparkle: 'ヒント：キラキラしている所だよ',
+
+  // ゲームを選ぶ画面
+  menuTitle: 'ショーンのミニゲーム',
+  menuLead: '遊ぶゲームをえらんでね',
+  menuLeadVr: 'えらぶと、VRで始まります',
+  searchName: 'ショーンを探せ！',
+  searchAbout: '山の中から、早く見つけよう',
+  craneTitle: 'UFOキャッチャー',
+  craneAbout: 'アームで取って、得点を競おう',
+  toMenu: 'ゲームをえらぶ',
+
+  // UFOキャッチャー
+  craneX: '赤いボタンを押している間、横に動く',
+  craneXGo: '放すと、止まるよ',
+  craneZ: '青いボタンを押している間、奥に動く',
+  craneZGo: '放すと、アームが下がるよ',
+  craneTurn: '台は、つかんで回せるよ',
+  craneDown: 'それっ！',
+  craneUp: 'つかめたかな？',
+  craneCarry: '落とさないで…！',
+  craneMiss: 'ざんねん！',
+  craneGot: 'やったー！',
+  craneLeft: 'あと',
+  craneTimes: '回',
+  score: '得点',
+  points: '点',
+  prizeList: '景品の得点',
+  craneOver: 'おつかれさま！',
+  cranePrizes: '取れた数',
+  craneUnit: '体',
+  craneNoPrize: '次は、きっと取れるよ',
 } as const;
 
 const EXTRA =
-  ' 0123456789.:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz！？…。、「」（）・ー♪';
+  ' +0123456789.:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz！？…。、「」（）・ー♪';
 
 /** 表示に使う文字の一覧(重複なし) */
 export function charset(names: readonly string[]): string {

@@ -1,0 +1,26 @@
+<!-- 操作台の小さな画面(幅 30cm) -->
+<style>
+  .display {
+    width: 30;
+    height: 8.4;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7;
+    background-color: #1d2a4d;
+    border-color: #ffcf4d;
+    border-width: 0.25;
+    border-radius: 1.2;
+  }
+  .message { color: #ffffff; font-size: 1.6; text-align: center; }
+  .row { flex-direction: row; gap: 3; align-items: center; }
+  .left { color: #8ff0ff; font-size: 1.9; }
+  .score { color: #ffe27a; font-size: 2.5; }
+</style>
+<div id="display" class="display">
+  <span id="message" class="message">-</span>
+  <div class="row">
+    <span id="left" class="left">-</span>
+    <span id="score" class="score">-</span>
+  </div>
+</div>

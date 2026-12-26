@@ -1,0 +1,52 @@
+<!-- 筐体の横の看板。右側の空いた所に、景品の小さな見本を並べる。 -->
+<style>
+  .board {
+    width: 62;
+    height: 90;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.6;
+    padding-top: 3.4;
+    background-color: #fff7e6;
+    border-color: #ef5f93;
+    border-width: 1.2;
+    border-radius: 5;
+  }
+  .heading { color: #c93a72; font-size: 5; text-align: center; }
+  .line {
+    width: 55;
+    height: 11.6;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 2.5;
+    background-color: #ffe3ee;
+    border-radius: 3;
+  }
+  .points { color: #c93a72; font-size: 5.4; }
+  .best { color: #5b5662; font-size: 4; width: 56; text-align: center; margin-top: 1; }
+  .row { flex-direction: row; gap: 2.5; margin-top: 0.8; }
+  .quiet {
+    height: 8.6;
+    padding-left: 3.4;
+    padding-right: 3.4;
+    align-items: center;
+    justify-content: center;
+    background-color: #41527f;
+    border-radius: 4.3;
+    cursor: pointer;
+  }
+  .quiet:hover { background-color: #5a6da0; }
+  .quiet-text { color: #ffffff; font-size: 3.6; }
+</style>
+<div id="board" class="board">
+  <span id="heading" class="heading">-</span>
+  <div class="line"><span id="points-0" class="points">-</span></div>
+  <div class="line"><span id="points-1" class="points">-</span></div>
+  <div class="line"><span id="points-2" class="points">-</span></div>
+  <div class="line"><span id="points-3" class="points">-</span></div>
+  <span id="best" class="best">-</span>
+  <div class="row">
+    <div id="restart-button" class="quiet"><span id="restart-label" class="quiet-text">-</span></div>
+    <div id="menu-button" class="quiet"><span id="menu-label" class="quiet-text">-</span></div>
+  </div>
+</div>

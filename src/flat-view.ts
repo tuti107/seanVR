@@ -1,4 +1,5 @@
 import { createSystem, Euler, MathUtils, type PerspectiveCamera, VisibilityState } from '@iwsdk/core';
+import { CraneSystem } from './crane-system.js';
 import { PileSystem } from './pile-system.js';
 
 const LOOK_SPEED = 2.4;
@@ -23,8 +24,10 @@ export class FlatViewSystem extends createSystem({}) {
     const move = (e: PointerEvent) => {
       if (!this.last || e.pointerId !== this.last.id) return;
       const height = canvas.clientHeight || 1;
-      // 物をつかんでいる間は見回さない。
-      if (!this.world.getSystem(PileSystem)?.holdingOnScreen) {
+      // 物をつかんでいる間や、ボタンを押している間は見回さない。
+      const busy =
+        this.world.getSystem(PileSystem)?.holdingOnScreen || this.world.getSystem(CraneSystem)?.holdingOnScreen;
+      if (!busy) {
         this.yaw += ((e.clientX - this.last.x) / height) * LOOK_SPEED * 0.6;
         this.pitch += ((e.clientY - this.last.y) / height) * LOOK_SPEED * 0.6;
         this.yaw = Math.max(-2.2, Math.min(2.2, this.yaw));

@@ -1,4 +1,10 @@
 import { AssetType, defineAssets } from '@iwsdk/core';
+import {
+  createArcade,
+  createConsole,
+  createCrane,
+  createPrizeTable,
+} from './scene-assets/crane.scene-asset.js';
 import { PLUSH_BUILDERS } from './scene-assets/plush-models.js';
 import { createPlush } from './scene-assets/plush.scene-asset.js';
 import {
@@ -26,6 +32,15 @@ export default defineAssets({
   kotatsu: createKotatsu(),
   tv: createTv(),
   tree: createTree(),
+  arcade: createArcade(),
+  crane: createCrane(),
+  'crane-console': createConsole(),
+  'prize-table': createPrizeTable(),
+  select: uikitml('select.uikitml', 'Game Select'),
+  'crane-display': uikitml('crane-display.uikitml', 'Crane Display'),
+  'crane-board': uikitml('crane-board.uikitml', 'Crane Board'),
+  'crane-pop': uikitml('crane-pop.uikitml', 'Crane Pop'),
+  'crane-result': uikitml('result.uikitml', 'Crane Result Card'),
   board: uikitml('board.uikitml', 'TV Board'),
   result: uikitml('result.uikitml', 'Result Card'),
   'sample-tag': uikitml('sample.uikitml', 'Sample Tag'),

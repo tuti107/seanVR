@@ -1,4 +1,4 @@
-<!-- 見つけたときに、プレイヤーの正面に出る結果のカード -->
+<!-- ゲームが終わったときに、プレイヤーの正面に出る結果のカード -->
 <style>
   .card {
     width: 62;
@@ -14,7 +14,7 @@
     border-width: 1;
     border-radius: 6;
   }
-  .found { color: #d9502e; font-size: 8.6; text-align: center; }
+  .found { color: #d9502e; font-size: 7.8; text-align: center; }
   .time { color: #2c2a33; font-size: 12.5; text-align: center; }
   .record { color: #d9502e; font-size: 5; text-align: center; }
   .best { color: #5b5662; font-size: 4.2; text-align: center; }
@@ -31,6 +31,18 @@
   }
   .button:hover { background-color: #ffa884; }
   .button-text { color: #ffffff; font-size: 5.6; }
+  .quiet {
+    height: 8;
+    padding-left: 6;
+    padding-right: 6;
+    align-items: center;
+    justify-content: center;
+    background-color: #41527f;
+    border-radius: 4;
+    cursor: pointer;
+  }
+  .quiet:hover { background-color: #5a6da0; }
+  .quiet-text { color: #ffffff; font-size: 3.8; }
 </style>
 <div id="card" class="card">
   <span id="found" class="found">-</span>
@@ -38,4 +50,5 @@
   <span id="record" class="record">-</span>
   <span id="best" class="best">-</span>
   <div id="again-button" class="button"><span id="again-label" class="button-text">-</span></div>
+  <div id="menu-button" class="quiet"><span id="menu-label" class="quiet-text">-</span></div>
 </div>

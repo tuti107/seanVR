@@ -186,12 +186,128 @@
       }
     },
     {
+      "id": "select",
+      "name": "Game Select",
+      "content": {
+        "type": "asset",
+        "asset": "select"
+      },
+      "transform": {
+        "position": [0, 1.2, -2.48]
+      },
+      "components": {
+        "PokeInteractable": {},
+        "RayInteractable": {}
+      }
+    },
+    {
+      "id": "arcade",
+      "name": "Arcade",
+      "content": {
+        "type": "asset",
+        "asset": "arcade"
+      },
+      "transform": {
+        "position": [0, 0, 0]
+      }
+    },
+    {
+      "id": "crane",
+      "name": "Crane",
+      "content": {
+        "type": "asset",
+        "asset": "crane"
+      },
+      "transform": {
+        "position": [0, 0, -1.25]
+      }
+    },
+    {
+      "id": "crane-console",
+      "name": "Crane Console",
+      "content": {
+        "type": "asset",
+        "asset": "crane-console"
+      },
+      "transform": {
+        "position": [0, 1.05, -0.32]
+      }
+    },
+    {
+      "id": "crane-display",
+      "name": "Crane Display",
+      "content": {
+        "type": "asset",
+        "asset": "crane-display"
+      },
+      "transform": {
+        "position": [0, 1.1, -0.4]
+      }
+    },
+    {
+      "id": "crane-board",
+      "name": "Crane Board",
+      "content": {
+        "type": "asset",
+        "asset": "crane-board"
+      },
+      "transform": {
+        "position": [1.12, 1.3, -1.12],
+        "rotationDeg": [0, -45, 0]
+      },
+      "components": {
+        "PokeInteractable": {},
+        "RayInteractable": {}
+      }
+    },
+    {
+      "id": "crane-pop",
+      "name": "Crane Pop",
+      "content": {
+        "type": "asset",
+        "asset": "crane-pop"
+      },
+      "transform": {
+        "position": [0, 1.5, -0.7]
+      }
+    },
+    {
+      "id": "crane-result",
+      "name": "Crane Result",
+      "content": {
+        "type": "asset",
+        "asset": "crane-result"
+      },
+      "transform": {
+        "position": [0, 1.4, -0.9]
+      },
+      "components": {
+        "PokeInteractable": {},
+        "RayInteractable": {}
+      }
+    },
+    {
+      "id": "prize-table",
+      "name": "Prize Table",
+      "content": {
+        "type": "asset",
+        "asset": "prize-table"
+      },
+      "transform": {
+        "position": [-1.12, 0, -0.95]
+      }
+    },
+    {
       "id": "game",
       "name": "Game",
       "components": {
+        "AppState": {
+          "game": "select"
+        },
         "GameState": {
           "phase": "title"
-        }
+        },
+        "CraneState": {}
       }
     },
     {

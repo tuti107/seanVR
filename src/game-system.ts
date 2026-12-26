@@ -1,18 +1,16 @@
 import {
-  AudioSource,
-  AudioUtils,
   createSystem,
   type Entity,
   Pressed,
-  type UIKit,
   type UIKitMLAsset,
   Vector3,
   VisibilityState,
 } from '@iwsdk/core';
 import { GameState, Phase, Sample } from './game-components.js';
-import { applyJapaneseFont } from './japanese-font.js';
+import { PanelKit } from './panel-kit.js';
 import { ParticleSystem } from './particles.js';
 import { type GrabEvent, PileSystem } from './pile-system.js';
+import { type Sound, SoundSystem } from './sounds.js';
 import { TEXT } from './text.js';
 
 const BEST_KEY = 'seanvr.best-time';
@@ -24,10 +22,7 @@ const NOTE_TIME = 2.6;
 /** 結果のカードと、手に持ったショーンぬいぐるみを離す角度(ラジアン) */
 const CARD_APART = 0.56;
 
-const SOUNDS = ['grab', 'drop', 'start', 'found', 'record', 'close', 'hint'] as const;
-type Sound = (typeof SOUNDS)[number];
-
-/** 進行(タイトル → よーい → さがす → みつけた)、タイム、画面の文字を受け持つ。 */
+/** 「ショーンぬいぐるみを探せ！」の進行(よーい → さがす → みつけた)、タイム、画面の文字を受け持つ。 */
 export class GameSystem extends createSystem({
   state: { required: [GameState] },
   sampleTouched: { required: [Sample, Pressed] },
@@ -37,17 +32,14 @@ export class GameSystem extends createSystem({
   private particles!: ParticleSystem;
   private board!: UIKitMLAsset;
   private result!: UIKitMLAsset;
-  private readonly labels = new Map<string, UIKit.Text>();
-  private readonly shown = new Map<string, string>();
-  private readonly sounds = new Map<Sound, Entity>();
+  private sounds!: SoundSystem;
+  readonly kit = new PanelKit(this.cleanupFuncs);
+  /** 「ゲームをえらぶ」を押したときの通知 */
+  onMenu: () => void = () => {};
   private readyTimer = 0;
   private noteTimer = 0;
   private sparkleTimer = 0;
   private hintText = '';
-  /** 日本語の文字の用意ができたか */
-  private fontReady = false;
-  /** VR に入れる機器か。スマホなどでは、この画面で遊ぶ。 */
-  private vrSupported = false;
   private readonly point = new Vector3();
   private readonly head = new Vector3();
   private readonly forward = new Vector3();
@@ -60,24 +52,16 @@ export class GameSystem extends createSystem({
     this.result = this.world.requireSceneObject<UIKitMLAsset>('result');
     const tag = this.world.requireSceneObject<UIKitMLAsset>('sample-tag');
 
-    this.bind(this.board, 'board', ['headline', 'timer', 'lead', 'note', 'best', 'main-label', 'second-label']);
-    this.bind(this.result, 'result', ['found', 'time', 'record', 'best', 'again-label']);
-    this.bind(tag, 'tag', ['label']);
-    this.onClick(this.board, 'main-button', 'Main Button', () => this.pressMain());
-    this.onClick(this.board, 'second-button', 'Second Button', () => this.pressSecond());
-    this.onClick(this.result, 'again-button', 'Again Button', () => this.startRound());
+    this.kit.bind(this.board, 'board', ['headline', 'timer', 'lead', 'note', 'best', 'main-label', 'second-label', 'menu-label']);
+    this.kit.bind(this.result, 'result', ['found', 'time', 'record', 'best', 'again-label', 'menu-label']);
+    this.kit.bind(tag, 'tag', ['label']);
+    this.kit.onClick(this.board, 'main-button', 'Main Button', () => this.startRound());
+    this.kit.onClick(this.board, 'second-button', 'Second Button', () => this.startRound());
+    this.kit.onClick(this.board, 'menu-button', 'Menu Button', () => this.onMenu());
+    this.kit.onClick(this.result, 'again-button', 'Again Button', () => this.startRound());
+    this.kit.onClick(this.result, 'menu-button', 'Result Menu Button', () => this.onMenu());
     this.result.visible = false;
-
-    for (const name of SOUNDS) {
-      const entity = this.world.createTransformEntity();
-      entity.addComponent(AudioSource, {
-        src: `${import.meta.env.BASE_URL}audio/${name}.wav`,
-        positional: false,
-        maxInstances: 3,
-        volume: 0.7,
-      });
-      this.sounds.set(name, entity);
-    }
+    this.sounds = this.world.getSystem(SoundSystem)!;
 
     this.game.setValue(GameState, 'best', loadBest());
     this.pile.onGrab = (event) => this.grabbed(event);
@@ -86,26 +70,29 @@ export class GameSystem extends createSystem({
     };
     this.cleanupFuncs.push(
       this.queries.sampleTouched.subscribe('qualify', () => this.note(TEXT.sampleTouched)),
-      this.visibilityState.subscribe(() => this.refresh()),
     );
     this.planNext();
-    void navigator.xr
-      ?.isSessionSupported('immersive-vr')
-      .then((supported) => {
-        this.vrSupported = supported;
-        this.refresh();
-      })
-      .catch(() => {});
+  }
 
-    void applyJapaneseFont([this.board, this.result, tag])
-      .then(() => {
-        this.fontReady = true;
-        this.set('tag:label', TEXT.sample);
-        this.set('result:found', TEXT.found);
-        this.set('result:again-label', TEXT.again);
-        this.refresh();
-      })
-      .catch((error: unknown) => console.error('日本語フォントを読み込めませんでした', error));
+  /** 日本語の文字の用意ができた。 */
+  fontReady(): void {
+    this.kit.ready = true;
+    this.set('tag:label', TEXT.sample);
+    this.set('result:found', TEXT.found);
+    this.set('result:again-label', TEXT.again);
+    this.set('result:menu-label', TEXT.toMenu);
+    this.set('board:menu-label', TEXT.toMenu);
+    this.refresh();
+  }
+
+  /** 途中でやめて、始める前に戻す。 */
+  quit(): void {
+    this.pile.releaseAll();
+    this.result.visible = false;
+    this.game.setValue(GameState, 'phase', Phase.Title);
+    this.noteTimer = 0;
+    this.hintText = '';
+    this.refresh();
   }
 
   private get phase(): string {
@@ -116,29 +103,11 @@ export class GameSystem extends createSystem({
     return this.game.getValue(GameState, 'elapsed') ?? 0;
   }
 
-  private get best(): number {
+  get best(): number {
     return this.game.getValue(GameState, 'best') ?? 0;
   }
 
   // ---- 進行 ----
-
-  private pressMain(): void {
-    if (this.phase === Phase.Title && this.canEnterVr()) {
-      this.world.launchXR();
-      return;
-    }
-    this.startRound();
-  }
-
-  private pressSecond(): void {
-    if (this.phase === Phase.Title && this.canEnterVr()) this.startRound();
-    else if (this.phase === Phase.Title) this.world.exitXR();
-    else this.startRound();
-  }
-
-  private canEnterVr(): boolean {
-    return this.vrSupported && this.world.xrEnabled && this.visibilityState.peek() === VisibilityState.NonImmersive;
-  }
 
   private planNext(): void {
     const wanted = this.game.getValue(GameState, 'nextSeed') ?? 0;
@@ -146,7 +115,7 @@ export class GameSystem extends createSystem({
     this.pile.plan(wanted || 1 + Math.floor(Math.random() * 1_000_000));
   }
 
-  private startRound(): void {
+  startRound(): void {
     if (this.phase === Phase.Ready) return;
     if ((this.game.getValue(GameState, 'nextSeed') ?? 0) > 0) this.planNext();
     const layout = this.pile.showPlanned();
@@ -291,47 +260,8 @@ export class GameSystem extends createSystem({
 
   // ---- 画面 ----
 
-  private bind(panel: UIKitMLAsset, key: string, ids: readonly string[]): void {
-    for (const id of ids) {
-      const text = panel.requireElementById<UIKit.Text>(id);
-      text.name = `${key}:${id}`;
-      this.labels.set(`${key}:${id}`, text);
-      // 日本語の文字の用意ができるまで、仮の文字を隠す。
-      this.set(`${key}:${id}`, '');
-    }
-  }
-
-  private onClick(panel: UIKitMLAsset, id: string, name: string, run: () => void): void {
-    const button = panel.requireElementById(id);
-    button.name = name;
-    // 標準の click は 0.3 秒より長く押すと無視されるので、押す・放すで判定する。
-    let pressed = false;
-    const down = () => {
-      pressed = true;
-    };
-    const leave = () => {
-      pressed = false;
-    };
-    const up = () => {
-      if (!pressed) return;
-      pressed = false;
-      run();
-    };
-    button.addEventListener('pointerdown', down);
-    button.addEventListener('pointerleave', leave);
-    button.addEventListener('pointerup', up);
-    this.cleanupFuncs.push(() => {
-      button.removeEventListener('pointerdown', down);
-      button.removeEventListener('pointerleave', leave);
-      button.removeEventListener('pointerup', up);
-    });
-  }
-
   private set(key: string, text: string): void {
-    if (!this.fontReady && text !== '') return;
-    if (this.shown.get(key) === text) return;
-    this.shown.set(key, text);
-    this.labels.get(key)?.setProperties({ text, display: text === '' ? 'none' : 'flex' });
+    this.kit.set(key, text);
   }
 
   private note(text: string): void {
@@ -340,42 +270,29 @@ export class GameSystem extends createSystem({
   }
 
   private refresh(): void {
-    if (!this.fontReady) return;
     const phase = this.phase;
     const best = `${TEXT.best} ${this.best > 0 ? `${format(this.best)} ${TEXT.second}` : TEXT.noBest}`;
-    const title = phase === Phase.Title;
-    const flat = this.canEnterVr();
+    const found = phase === Phase.Found;
     const onScreen = this.visibilityState.peek() === VisibilityState.NonImmersive;
-    const help = onScreen && !flat ? TEXT.titleHelpScreen : TEXT.titleHelp;
-    this.set('board:headline', phase === Phase.Found ? TEXT.found : TEXT.title);
-    this.set('board:timer', title ? '' : phase === Phase.Ready ? TEXT.getReady : format(this.elapsed));
-    this.set('board:lead', title ? TEXT.titleLead : phase === Phase.Found ? '' : TEXT.playing);
-    this.set('board:note', title ? help : phase === Phase.Found ? '' : this.hintText);
+    this.set('board:headline', found ? TEXT.found : TEXT.title);
+    this.set('board:timer', phase === Phase.Ready ? TEXT.getReady : format(this.elapsed));
+    this.set('board:lead', found ? '' : TEXT.playing);
+    this.set('board:note', found ? '' : this.hintText || (onScreen ? TEXT.titleHelpScreen : TEXT.titleHelp));
     this.set('board:best', best);
-    this.set('board:main-label', title ? (flat ? TEXT.enterVr : TEXT.start) : TEXT.again);
-    this.set(
-      'board:second-label',
-      title ? (flat ? TEXT.playHere : TEXT.exitVr) : TEXT.restart,
-    );
+    this.set('board:main-label', TEXT.again);
+    this.set('board:second-label', TEXT.restart);
     // 遊んでいる間は「やり直す」だけ、見つけた後は「もう一回」だけを出す。
-    this.showButton('main-button', title || phase === Phase.Found);
-    this.showButton(
-      'second-button',
-      phase === Phase.Playing || (title && (flat || !onScreen)),
-    );
-  }
-
-  private showButton(id: string, on: boolean): void {
-    this.board.requireElementById(id).setProperties({ display: on ? 'flex' : 'none' });
+    this.kit.show(this.board, 'main-button', found);
+    this.kit.show(this.board, 'second-button', phase === Phase.Playing);
+    this.kit.show(this.board, 'menu-button', phase !== Phase.Ready);
   }
 
   private playSound(name: Sound): void {
-    const entity = this.sounds.get(name);
-    if (entity) AudioUtils.play(entity);
+    this.sounds.once(name);
   }
 }
 
-function format(seconds: number): string {
+export function format(seconds: number): string {
   return seconds.toFixed(1);
 }
 

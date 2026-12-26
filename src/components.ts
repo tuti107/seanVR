@@ -1,4 +1,4 @@
 import { defineComponents } from '@iwsdk/core';
-import { GameState, Plush, Sample } from './game-components.js';
+import { AppState, CraneState, GameState, Plush, Sample } from './game-components.js';
 
-export default defineComponents([GameState, Plush, Sample]);
+export default defineComponents([AppState, CraneState, GameState, Plush, Sample]);

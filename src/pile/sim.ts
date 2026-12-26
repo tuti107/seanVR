@@ -47,7 +47,7 @@ export class PileSim {
   /** 配置を作る間だけ、足もとと見本の前を空ける */
   clearing = false;
 
-  private readonly prev: Float64Array;
+  protected readonly prev: Float64Array;
   private readonly rest: Float64Array;
   private readonly still: Float64Array;
   private readonly pairs: Int32Array;
@@ -388,7 +388,7 @@ export class PileSim {
     }
   }
 
-  private solveRoom(): void {
+  protected solveRoom(): void {
     const { p, state, hidden, radius } = this;
     for (let i = 0; i < this.count; i += 1) {
       if (hidden[i] || state[i] !== AWAKE) continue;
@@ -463,7 +463,7 @@ export class PileSim {
     }
   }
 
-  private pushOut(o: number, nx: number, ny: number, nz: number, depth: number): void {
+  protected pushOut(o: number, nx: number, ny: number, nz: number, depth: number): void {
     const { p, prev } = this;
     p[o] += nx * depth;
     p[o + 1] += ny * depth;

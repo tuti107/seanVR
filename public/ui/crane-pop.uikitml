@@ -1,0 +1,22 @@
+<!-- 取れたぬいぐるみの名前と得点 -->
+<style>
+  .pop {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6;
+    padding-top: 1.4;
+    padding-bottom: 1.4;
+    padding-left: 3;
+    padding-right: 3;
+    background-color: #fff7e6;
+    border-color: #ffb400;
+    border-width: 0.5;
+    border-radius: 3;
+  }
+  .name { color: #2c2a33; font-size: 2.6; text-align: center; }
+  .points { color: #d9502e; font-size: 4.6; text-align: center; }
+</style>
+<div id="pop" class="pop">
+  <span id="name" class="name">-</span>
+  <span id="points" class="points">-</span>
+</div>

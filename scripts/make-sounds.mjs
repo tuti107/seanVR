@@ -77,3 +77,38 @@ save('record', render(1.5, [84, 88, 91, 96, 91, 96].map((n, i) => bell(i * 0.12,
 save('close', render(0.6, [bell(0, 76, 0.3, 0.24, 8), bell(0.16, 72, 0.4, 0.24, 8)]));
 // ヒント
 save('hint', render(1.1, [91, 98, 103].map((n, i) => bell(i * 0.13, n, 0.8, 0.16, 5))));
+
+// ---- UFOキャッチャー ----
+// ボタン: カチッ
+save('press', render(0.09, [
+  { at: 0, length: 0.05, from: 900, to: 700, gain: 0.22, decay: 60 },
+  { kind: 'noise', at: 0, length: 0.03, from: 1, soft: 0.6, gain: 0.25, decay: 90 },
+]));
+// アームが開く・止まる: ガチャ
+save('clunk', render(0.24, [
+  { at: 0, length: 0.12, from: 190, to: 120, gain: 0.4, decay: 26 },
+  { kind: 'noise', at: 0, length: 0.07, from: 1, soft: 0.45, gain: 0.35, decay: 45 },
+  { at: 0.09, length: 0.12, from: 150, to: 95, gain: 0.35, decay: 28 },
+  { kind: 'noise', at: 0.09, length: 0.07, from: 1, soft: 0.4, gain: 0.3, decay: 45 },
+]));
+// 景品が取れた
+save('prize', render(1.7, [
+  ...[72, 76, 79, 84, 88].map((n, i) => bell(i * 0.08, n, 0.6, 0.22)),
+  ...[84, 88, 91].map((n) => bell(0.45, n, 1.2, 0.16, 3)),
+]));
+
+/** くり返しても切れ目が出ないように、長さにぴったり合う高さの音だけを重ねる。 */
+function loop(seconds, tones, wobble) {
+  const data = new Float32Array(Math.floor(seconds * RATE));
+  for (let i = 0; i < data.length; i += 1) {
+    const u = i / data.length;
+    let s = 0;
+    for (const [cycles, gain] of tones) s += Math.sin(2 * Math.PI * Math.round(cycles * seconds) * u) * gain;
+    data[i] = s * (1 + 0.25 * Math.sin(2 * Math.PI * Math.round(wobble * seconds) * u));
+  }
+  return data;
+}
+// 横と奥に動く音
+save('motor', loop(1, [[110, 0.2], [220, 0.12], [331, 0.07], [662, 0.03]], 14));
+// 上がり下がりする音
+save('winch', loop(1, [[164, 0.16], [328, 0.12], [494, 0.06], [988, 0.03]], 22));
