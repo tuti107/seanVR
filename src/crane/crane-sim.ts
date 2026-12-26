@@ -10,6 +10,8 @@ export const Arm = {
   /** 奥のボタンを待っている */
   WaitZ: 'wait-z',
   MoveZ: 'move-z',
+  /** 降りる前に、上で爪を開く */
+  Spread: 'spread',
   Down: 'down',
   Close: 'close',
   Up: 'up',
@@ -24,9 +26,16 @@ const MOVE_SPEED = 0.2;
 const CARRY_SPEED = 0.2;
 const DOWN_SPEED = 0.26;
 const UP_SPEED = 0.2;
-const CLOSE_SPEED = 0.9;
+const CLOSE_SPEED = 0.7;
+/** ぬいぐるみに負けて戻る速さ */
+const YIELD_SPEED = 0.9;
+/** 何もつかまずに開く・閉じる速さ(rad/s) */
+const SPREAD_SPEED = 1.1;
+const RELEASE_SPEED = 1.5;
 /** 爪がこれより深く食いこんだら、力負けして止まる。 */
 const STALL = 0.004;
+/** 左右の開きの差 1 rad ごとに足す力(食いこみの深さ m) */
+const LAG_PULL = 0.05;
 /** 上がりきった後にゆるむ角度 */
 const LOOSE = 0.2;
 const WAKE_GAP = 0.012;
@@ -48,7 +57,7 @@ export class CraneSim extends PileSim {
   y = HUB_TOP;
   z: number = HOME.z;
   /** 左右の腕の開き */
-  readonly angle: [number, number] = [OPEN_ANGLE, OPEN_ANGLE];
+  readonly angle: [number, number] = [0, 0];
   /** 押している間だけ動く */
   holdX = false;
   holdZ = false;
@@ -80,8 +89,7 @@ export class CraneSim extends PileSim {
     this.x = HOME.x;
     this.y = HUB_TOP;
     this.z = HOME.z;
-    this.angle[0] = widest(-1, this.x);
-    this.angle[1] = widest(1, this.x);
+    this.angle[0] = this.angle[1] = 0;
     this.phase = Arm.Rest;
     this.speed = 0;
     this.holdX = this.holdZ = false;
@@ -90,6 +98,15 @@ export class CraneSim extends PileSim {
 
   private get letGo(): boolean {
     return this.phase === Arm.Open && this.timer > 0.8;
+  }
+
+  /** 景品口の壁より低い所に、体のどこかがはみ出している */
+  overChute(i: number): boolean {
+    const { p } = this;
+    for (let o = i * 6; o < i * 6 + 6; o += 3) {
+      if (p[o] < CHUTE.x && p[o + 2] > CHUTE.z && p[o + 1] < CHUTE.wall) return true;
+    }
+    return false;
   }
 
   /** 爪とぬいぐるみの動きを 1 回進める。 */
@@ -105,6 +122,9 @@ export class CraneSim extends PileSim {
       if (!this.hidden[i] && this.p[i * 6 + 1] < CHUTE.bottom && this.p[i * 6 + 4] < CHUTE.bottom + 0.1) {
         this.hidden[i] = 1;
         this.onPrize(i);
+      } else if (this.letGo && !this.hidden[i] && !this.isAwake(i) && this.overChute(i)) {
+        // 景品口で止まっている物は、上から来た物に押されて落ちるようにする。
+        this.wake(i);
       }
     }
   }
@@ -126,18 +146,20 @@ export class CraneSim extends PileSim {
       case Arm.MoveX:
         this.x = Math.min(REACH.x, this.x + this.ramp(this.holdX, MOVE_SPEED) * STEP);
         if ((!this.holdX && this.speed <= 0) || this.x >= REACH.x) this.enter(Arm.WaitZ);
-        this.angle[0] = widest(-1, this.x);
-        this.angle[1] = widest(1, this.x);
         break;
       case Arm.WaitZ:
         if (this.holdZ) this.enter(Arm.MoveZ);
         break;
       case Arm.MoveZ:
         this.z = Math.max(REACH.z, this.z - this.ramp(this.holdZ, MOVE_SPEED) * STEP);
-        if ((!this.holdZ && this.speed <= 0) || this.z <= REACH.z) this.enter(Arm.Down);
+        if ((!this.holdZ && this.speed <= 0) || this.z <= REACH.z) this.enter(Arm.Spread);
+        break;
+      case Arm.Spread:
+        if (this.timer < 0.2) break;
+        this.spread(SPREAD_SPEED);
+        if (this.timer > 0.95) this.enter(Arm.Down);
         break;
       case Arm.Down:
-        if (this.timer < 0.25) break;
         this.y -= this.ramp(true, DOWN_SPEED) * STEP;
         // 爪や本体がぬいぐるみに当たって進めなくなったら、そこで止まる。
         this.blocked = this.pressing > 0.014 ? this.blocked + STEP : 0;
@@ -148,7 +170,7 @@ export class CraneSim extends PileSim {
         break;
       case Arm.Close:
         if (this.timer > 0.15) this.squeeze();
-        if (this.timer > 1.0) this.enter(Arm.Up);
+        if (this.timer > 1.25) this.enter(Arm.Up);
         break;
       case Arm.Up:
         this.squeeze();
@@ -176,8 +198,10 @@ export class CraneSim extends PileSim {
       }
       case Arm.Open:
         if (this.timer < 0.45) break;
-        for (let a = 0; a < 2; a += 1) this.angle[a] = Math.min(widest(a === 0 ? -1 : 1, this.x), this.angle[a] + 1.6 * STEP);
-        if (this.timer > 1.9) this.enter(Arm.Rest);
+        if (this.timer < 1.45) this.spread(RELEASE_SPEED);
+        // 落とし終えたら、爪を閉じて次を待つ。
+        else for (let a = 0; a < 2; a += 1) this.angle[a] = Math.max(0, this.angle[a] - SPREAD_SPEED * STEP);
+        if (this.timer > 2.05) this.enter(Arm.Rest);
         break;
     }
   }
@@ -188,13 +212,22 @@ export class CraneSim extends PileSim {
     return this.speed;
   }
 
+  /** 左右の爪を、ガラスに当たらない所まで開く。 */
+  private spread(speed: number): void {
+    for (let a = 0; a < 2; a += 1) {
+      this.angle[a] = Math.min(widest(a === 0 ? -1 : 1, this.x), this.angle[a] + speed * STEP);
+    }
+  }
+
   /** 左右の爪を閉じる。ぬいぐるみに負けたら、その分だけ戻る。 */
   private squeeze(): void {
     // 上がりきると、握る力が少しゆるむ。浅くつかんだ物は、ここで落ちる。
     const least = this.phase === Arm.Carry ? Math.min(LOOSE, this.timer * 0.4) : 0;
     for (let a = 0; a < 2; a += 1) {
-      const over = this.load[a] - STALL;
-      const step = over > 0 ? Math.min(CLOSE_SPEED, over * 120) : -CLOSE_SPEED;
+      // 左右は同じ力で引かれる。遅れている側は、その分だけ強く閉じる。
+      const lag = Math.max(0, this.angle[a] - this.angle[1 - a]);
+      const over = this.load[a] - STALL - LAG_PULL * lag;
+      const step = over > 0 ? Math.min(YIELD_SPEED, over * 120) : -CLOSE_SPEED;
       this.angle[a] = Math.max(least, Math.min(OPEN_ANGLE, this.angle[a] + step * STEP));
     }
   }

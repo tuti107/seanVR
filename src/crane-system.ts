@@ -376,7 +376,7 @@ export class CraneSystem extends createSystem({}) {
     this.state.setValue(CraneState, 'phase', phase);
     this.messageTimer = 0;
     if (phase === Arm.Down) this.state.setValue(CraneState, 'left', this.left - 1);
-    if (phase === Arm.WaitZ || phase === Arm.Close || phase === Arm.Carry || phase === Arm.Open) this.sounds.once('clunk');
+    if (phase === Arm.WaitZ || phase === Arm.Spread || phase === Arm.Close || phase === Arm.Carry || phase === Arm.Open) this.sounds.once('clunk');
     this.sounds.loop(
       phase === Arm.MoveX || phase === Arm.MoveZ || phase === Arm.Carry
         ? 'motor'
@@ -883,6 +883,7 @@ export class CraneSystem extends createSystem({}) {
         return alternate ? TEXT.craneTurn : TEXT.craneZ;
       case Arm.MoveZ:
         return TEXT.craneZGo;
+      case Arm.Spread:
       case Arm.Down:
         return TEXT.craneDown;
       case Arm.Close:

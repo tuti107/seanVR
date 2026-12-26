@@ -28,7 +28,7 @@ export const ARM: readonly (readonly [number, number])[] = [
 /** 爪は 1 本の腕の先で 2 本に分かれている。中心からの距離。 */
 export const FORK = 0.042;
 export const FINGER = 0.008;
-export const OPEN_ANGLE = 0.42;
+export const OPEN_ANGLE = 0.6;
 
 /** 壁ぎわでは、ガラスに当たらない所までしか開かない。x はアームの位置。 */
 export function widest(side: Side, x: number): number {

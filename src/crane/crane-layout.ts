@@ -33,8 +33,8 @@ export function* createCraneLayout(seed: number): Generator<void, CraneSim> {
     if (n > 120 && sim.awakeCount === 0) break;
   }
   for (let i = 0; i < sim.count; i += 1) {
-    // 景品口に落ちた物は、奥に置き直す。
-    if (sim.p[i * 6 + 1] < 0) sim.place(i, 0.1 + random() * 0.2, 0.42, -0.2 + random() * 0.2, pose(random));
+    // 景品口に落ちた物や、はみ出して栓になる物は、奥に置き直す。
+    if (sim.p[i * 6 + 1] < 0 || sim.overChute(i)) sim.place(i, 0.1 + random() * 0.2, 0.42, -0.2 + random() * 0.2, pose(random));
   }
   for (let n = 0; n < 240 && sim.awakeCount > 0; n += 1) {
     sim.step();

@@ -82,7 +82,8 @@ export function createCrane(): Object3D {
   both((s) => shell.box([outer * s, height / 2 + 0.03, 0], [0.02, height, outer * 2], PINK));
   // 足もとと上の帯
   shell.box([0, 0.03, 0], [outer * 2 + 0.03, 0.06, outer * 2 + 0.03], '#5b3350');
-  for (const [x, z, sx, sz] of frame(outer + 0.004)) shell.box([x, FIELD_Y - 0.035, z], [sx, 0.075, sz], CREAM);
+  // 帯は本体の面(outer + 0.01)より外へ出す。同じ面に重ねると、回したときにちらつく。
+  for (const [x, z, sx, sz] of frame(outer + 0.005, 0.022)) shell.box([x, FIELD_Y - 0.035, z], [sx, 0.075, sz], CREAM);
   // とびらの枠
   shell.box([door.x, dt + 0.012, front + 0.008], [door.w + 0.05, 0.026, 0.03], YELLOW);
   shell.box([door.x, db - 0.012, front + 0.02], [door.w + 0.05, 0.026, 0.055], YELLOW);
@@ -102,7 +103,7 @@ export function createCrane(): Object3D {
   duct.box([CHUTE.x + 0.006, ductY, (CHUTE.z + HALF) / 2], [0.012, deep, HALF - CHUTE.z], dark);
   duct.box([-HALF + depth / 2, ductY, CHUTE.z - 0.006], [depth, deep, 0.012], dark);
   duct.box([-HALF + 0.004, ductY, (CHUTE.z + HALF) / 2], [0.012, deep, HALF - CHUTE.z], dark);
-  duct.box([-HALF + depth / 2, 0.11, (CHUTE.z + HALF) / 2], [depth, 0.02, HALF - CHUTE.z], '#5b3350');
+  duct.box([-HALF + depth / 2, 0.112, (CHUTE.z + HALF) / 2], [depth - 0.004, 0.02, HALF - CHUTE.z - 0.004], '#5b3350');
   root.add(shadows(part('Duct', duct.build(), clothMaterial), false));
 
   // 景品口の低い壁(透明なピンク)
@@ -194,13 +195,15 @@ export function createCrane(): Object3D {
   return root;
 }
 
-/** まわりを囲む 4 本の帯。[x, z, 幅, 奥行き] */
-function frame(half: number): [number, number, number, number][] {
+/** まわりを囲む 4 本の帯。角もふさぐ。[x, z, 幅, 奥行き] */
+function frame(half: number, thick = 0.012): [number, number, number, number][] {
+  const long = half * 2 + thick;
+  const short = half * 2 - thick;
   return [
-    [0, half, half * 2, 0.012],
-    [0, -half, half * 2, 0.012],
-    [half, 0, 0.012, half * 2],
-    [-half, 0, 0.012, half * 2],
+    [0, half, long, thick],
+    [0, -half, long, thick],
+    [half, 0, thick, short],
+    [-half, 0, thick, short],
   ];
 }
 
@@ -259,7 +262,7 @@ export function createConsole(): Object3D {
   const b = new SoftBuilder();
   b.box([0, -0.016, 0], [0.31, 0.028, 0.125], CREAM);
   b.box([0, -0.034, 0], [0.29, 0.012, 0.11], PINK);
-  both((s) => b.sweep([new Vector3(0.155 * s, -0.016, -0.058), new Vector3(0.155 * s, -0.016, 0.058)], () => 0.0145, PINK, 10));
+  both((s) => b.sweep([new Vector3(0.155 * s, -0.016, -0.058), new Vector3(0.155 * s, -0.016, 0.058)], () => 0.0165, PINK, 10));
   for (const x of [BUTTON_X, BUTTON_Z]) {
     b.blob({ p: [x, 0.001, 0.004], r: [0.046, 0.007, 0.046], color: '#5b3350', seg: [26, 6] });
   }
@@ -279,7 +282,7 @@ export function createConsole(): Object3D {
     const dir = name === 'X' ? new Vector3(1, 0, 0) : new Vector3(0, 0, -1);
     const y = BUTTON_TOP + 0.0005;
     const point = (d: number, side = 0) => new Vector3(dir.x * d + dir.z * side, y - 0.004 * Math.abs(d) / 0.02, dir.z * d - dir.x * side);
-    mark.sweep([point(-0.016), point(0.015)], () => 0.0026, '#ffffff', 6);
+    mark.sweep([point(-0.016), point(-0.008), point(0), point(0.008), point(0.015)], () => 0.0026, '#ffffff', 6);
     mark.sweep([point(0.004, 0.012), point(0.017)], () => 0.0026, '#ffffff', 6);
     mark.sweep([point(0.004, -0.012), point(0.017)], () => 0.0026, '#ffffff', 6);
     part(`Mark ${name}`, mark.build(), glowMaterial, cap);
@@ -390,7 +393,7 @@ export function createArcade(): Object3D {
     shell.box(put(0, 0.38, 0), [0.8, 0.76, 0.7], main, rot);
     shell.box(put(0, 1.78, 0), [0.82, 0.24, 0.72], main, rot);
     shell.box(put(0, 0.79, 0.02), [0.82, 0.05, 0.72], '#fff3e2', rot);
-    both((e) => shell.box(put(0.385 * e, 1.24, 0.33), [0.03, 0.86, 0.03], '#fff3e2', rot));
+    both((e) => shell.box(put(0.389 * e, 1.24, 0.33), [0.03, 0.86, 0.03], '#fff3e2', rot));
     both((e) => shell.box(put(0.39 * e, 1.24, 0), [0.02, 0.86, 0.68], main, rot));
     glow.box(put(0, 1.24, -0.3), [0.76, 0.84, 0.02], light, rot);
     glow.box(put(0, 1.78, 0.366), [0.7, 0.13, 0.01], light, rot);
