@@ -304,8 +304,27 @@ export class GameSystem extends createSystem({
   private onClick(panel: UIKitMLAsset, id: string, name: string, run: () => void): void {
     const button = panel.requireElementById(id);
     button.name = name;
-    button.addEventListener('click', run);
-    this.cleanupFuncs.push(() => button.removeEventListener('click', run));
+    // 標準の click は 0.3 秒より長く押すと無視されるので、押す・放すで判定する。
+    let pressed = false;
+    const down = () => {
+      pressed = true;
+    };
+    const leave = () => {
+      pressed = false;
+    };
+    const up = () => {
+      if (!pressed) return;
+      pressed = false;
+      run();
+    };
+    button.addEventListener('pointerdown', down);
+    button.addEventListener('pointerleave', leave);
+    button.addEventListener('pointerup', up);
+    this.cleanupFuncs.push(() => {
+      button.removeEventListener('pointerdown', down);
+      button.removeEventListener('pointerleave', leave);
+      button.removeEventListener('pointerup', up);
+    });
   }
 
   private set(key: string, text: string): void {
