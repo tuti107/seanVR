@@ -1,0 +1,56 @@
+<!-- テレビの画面。文字は src/game.ts が入れる(日本語の文字データを読み込んだ後)。 -->
+<style>
+  .screen {
+    width: 154;
+    height: 88;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.6;
+    background-color: #1d2a4d;
+    border-radius: 2;
+    padding-left: 6;
+    padding-right: 6;
+  }
+  .headline { color: #ffe27a; font-size: 10.5; text-align: center; }
+  .lead { color: #ffffff; font-size: 5; text-align: center; }
+  .timer { color: #ffffff; font-size: 21; line-height: 1; text-align: center; }
+  .note { color: #a9e6ff; font-size: 5.4; text-align: center; }
+  .best { color: #ffd9a0; font-size: 5; text-align: center; }
+  .row { flex-direction: row; gap: 5; margin-top: 3; }
+  .button {
+    height: 15;
+    padding-left: 9;
+    padding-right: 9;
+    align-items: center;
+    justify-content: center;
+    background-color: #ff8a5c;
+    border-radius: 7.5;
+    cursor: pointer;
+  }
+  .button:hover { background-color: #ffa884; }
+  .button-text { color: #ffffff; font-size: 7.4; }
+  .quiet {
+    height: 11;
+    padding-left: 6;
+    padding-right: 6;
+    align-items: center;
+    justify-content: center;
+    background-color: #41527f;
+    border-radius: 5.5;
+    cursor: pointer;
+  }
+  .quiet:hover { background-color: #5a6da0; }
+  .quiet-text { color: #ffffff; font-size: 5; }
+</style>
+<div id="screen" class="screen">
+  <span id="headline" class="headline">-</span>
+  <span id="timer" class="timer">-</span>
+  <span id="lead" class="lead">-</span>
+  <span id="note" class="note">-</span>
+  <span id="best" class="best">-</span>
+  <div class="row">
+    <div id="main-button" class="button"><span id="main-label" class="button-text">-</span></div>
+    <div id="second-button" class="quiet"><span id="second-label" class="quiet-text">-</span></div>
+  </div>
+</div>

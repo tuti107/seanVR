@@ -1,19 +1,16 @@
-/**
- * Copyright (c) Meta Platforms, Inc. and affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */
-
 import { World } from '@iwsdk/core';
 import projectOptions from 'virtual:iwsdk-project';
-import { PanelSystem } from './panel.js';
-import { RobotSystem } from './robot.js';
+import { FlatViewSystem } from './flat-view.js';
+import { GameSystem } from './game-system.js';
+import { ParticleSystem } from './particles.js';
+import { PileSystem } from './pile-system.js';
 
 World.create(
   document.getElementById('scene-container') as HTMLDivElement,
   projectOptions,
 ).then((world) => {
-  world.registerSystem(RobotSystem);
-  world.registerSystem(PanelSystem);
+  world.registerSystem(PileSystem);
+  world.registerSystem(ParticleSystem);
+  world.registerSystem(GameSystem);
+  world.registerSystem(FlatViewSystem);
 });

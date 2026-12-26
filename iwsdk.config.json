@@ -21,26 +21,16 @@
     },
     "render": {
       "fov": 70,
-      "near": 0.001,
-      "far": 200,
+      "near": 0.02,
+      "far": 30,
       "camera": {
-        "position": [
-          0,
-          1.6,
-          1
-        ],
-        "lookAt": [
-          0,
-          0.95,
-          -1.95
-        ]
+        "position": [0, 1.5, 0.35],
+        "lookAt": [0, 0.85, -1.6]
       }
     },
     "features": {
-      "locomotion": {
-        "useWorker": true
-      },
-      "grabbing": true,
+      "locomotion": false,
+      "grabbing": false,
       "physics": false,
       "sceneUnderstanding": false,
       "environmentRaycast": false,

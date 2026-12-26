@@ -1,0 +1,17 @@
+<!-- コタツの上の見本の札 -->
+<style>
+  .tag {
+    padding-top: 1.4;
+    padding-bottom: 1.4;
+    padding-left: 3.4;
+    padding-right: 3.4;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff7e6;
+    border-color: #d9502e;
+    border-width: 0.5;
+    border-radius: 2;
+  }
+  .text { color: #d9502e; font-size: 4.6; }
+</style>
+<div id="tag" class="tag"><span id="label" class="text">-</span></div>
