@@ -75,7 +75,7 @@ interface Won {
   fromQ: Quaternion;
 }
 
-/** UFOキャッチャー。ボタン、筐体回し、アームと景品の表示、3 回の得点を受け持つ。 */
+/** クレーンゲーム。ボタン、筐体回し、アームと景品の表示、3 回の得点を受け持つ。 */
 export class CraneSystem extends createSystem({}) {
   readonly kit = new PanelKit(this.cleanupFuncs);
   onMenu: () => void = () => {};

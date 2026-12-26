@@ -78,7 +78,7 @@ save('close', render(0.6, [bell(0, 76, 0.3, 0.24, 8), bell(0.16, 72, 0.4, 0.24, 
 // ヒント
 save('hint', render(1.1, [91, 98, 103].map((n, i) => bell(i * 0.13, n, 0.8, 0.16, 5))));
 
-// ---- UFOキャッチャー ----
+// ---- クレーンゲーム ----
 // ボタン: カチッ
 save('press', render(0.09, [
   { at: 0, length: 0.05, from: 900, to: 700, gain: 0.22, decay: 60 },

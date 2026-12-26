@@ -19,7 +19,7 @@ import { PileSystem } from './pile-system.js';
 import { SoundSystem } from './sounds.js';
 import { TEXT } from './text.js';
 
-/** ぬいぐるみの部屋の物。UFOキャッチャーの間はしまう。 */
+/** ぬいぐるみの部屋の物。クレーンゲームの間はしまう。 */
 const HOME = [
   'room', 'mound', 'kotatsu', 'tv', 'tree', 'sample', 'sample-tag',
   'giant-cream-bear', 'giant-honey-bear', 'giant-penguin',

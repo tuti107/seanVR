@@ -33,11 +33,11 @@ export const TEXT = {
   menuLeadVr: 'えらぶと、VRで始まります',
   searchName: 'ショーンを探せ！',
   searchAbout: '山の中から、早く見つけよう',
-  craneTitle: 'UFOキャッチャー',
+  craneTitle: 'クレーンゲーム',
   craneAbout: 'アームで取って、得点を競おう',
   toMenu: 'ゲームをえらぶ',
 
-  // UFOキャッチャー
+  // クレーンゲーム
   craneX: '赤いボタンを押している間、横に動く',
   craneXGo: '放すと、止まるよ',
   craneZ: '青いボタンを押している間、奥に動く',

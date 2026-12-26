@@ -45,7 +45,7 @@ const TEAL = '#43bfc0';
 const YELLOW = '#ffcf4d';
 
 /**
- * UFOキャッチャーの筐体。原点は床の中心、+z が正面。
+ * クレーンゲームの筐体。原点は床の中心、+z が正面。
  * 動く部品は名前で取り出す: Rail(z へ動く)、Carriage(x へ動く)、Cable、Hub、
  * Arm Left / Arm Right(腕の根もとで回る)、Flap(景品のとびら)、Guide(次に動く向きの矢印)。
  */

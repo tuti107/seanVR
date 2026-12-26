@@ -5,7 +5,7 @@ export const Game = {
   Select: 'select',
   /** ショーンぬいぐるみを探せ！ */
   Search: 'search',
-  /** UFOキャッチャー */
+  /** クレーンゲーム */
   Crane: 'crane',
 } as const;
 export type GameName = (typeof Game)[keyof typeof Game];
@@ -52,7 +52,7 @@ export const Plush = createComponent('Plush', {
 /** コタツの上の見本 */
 export const Sample = createComponent('Sample', {});
 
-/** UFOキャッチャーの状態。アームの段階は src/crane/crane-sim.ts の Arm。 */
+/** クレーンゲームの状態。アームの段階は src/crane/crane-sim.ts の Arm。 */
 export const CraneState = createComponent('CraneState', {
   phase: { type: Types.String, default: 'rest' },
   /** 残りのプレイ回数 */
